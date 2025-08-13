@@ -1,0 +1,43 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	healthpb "google.golang.org/grpc/health/grpc_health_v1"
+)
+
+func main() {
+	// Connect to the gRPC server
+	conn, err := grpc.Dial("localhost:50055", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatalf("Failed to connect: %v", err)
+	}
+	defer conn.Close()
+
+	// Create health check client
+	healthClient := healthpb.NewHealthClient(conn)
+
+	// Perform health check
+	// ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	// defer cancel()
+
+	for {
+
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		resp, err := healthClient.Check(ctx, &healthpb.HealthCheckRequest{
+			Service: "a", // Empty string checks overall server health
+		})
+		if err != nil {
+			log.Fatalf("Health check failed: %v", err)
+		}
+
+		fmt.Printf("Health status: %v\n", resp.Status)
+		time.Sleep(time.Second)
+	}
+}

@@ -1,0 +1,46 @@
+edition = "2023";
+
+import "google/type/latlng.proto";
+// import "measurement.proto";
+
+option go_package = "weather/forecast";
+
+package forecast;
+
+message ForecastRequest {
+    google.type.LatLng location = 1;
+}
+
+message ForecastResponse {
+    google.type.LatLng location = 1;
+    repeated ForecastPeriod forecast_periods = 2;
+}
+
+// ForecastPeriod represents a single forecast period
+message ForecastPeriod {
+  int32 number = 1;
+  string name = 2;
+  string start_time = 3;
+  string end_time = 4;
+  bool is_daytime = 5;
+  int32 temperature = 6;
+  string temperature_unit = 7;
+  string temperature_trend = 8;
+  Measurement probability_of_precipitation = 9;
+  Measurement dewpoint = 10;
+  Measurement relative_humidity = 11;
+  string wind_speed = 12;
+  string wind_direction = 13;
+  string icon = 14;
+  string short_forecast = 15;
+  string detailed_forecast = 16;
+}
+
+// Measurement represents a value with its unit code
+message Measurement {
+  string unit_code = 1;
+  oneof value {
+    int32 int_value = 2;
+    double double_value = 3;
+  }
+}

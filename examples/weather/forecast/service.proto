@@ -1,0 +1,12 @@
+edition = "2023";
+
+import "forecast.proto";
+
+option go_package = "weather/forecast";
+
+package forecast;
+
+service WeatherForecast {
+    rpc Echo (ForecastRequest) returns (ForecastResponse) {}
+    rpc GetForecast (ForecastRequest) returns (stream ForecastResponse) {}
+}
